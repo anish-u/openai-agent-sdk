@@ -4,6 +4,12 @@ import { Agent, run, tool } from "@openai/agents";
 
 import axios from "axios";
 
+const GetWeatherResponseSchema = z.object({
+  city: z.string().describe("The name of the city"),
+  temperature: z.number().describe("The temperature in Fahrenheit"),
+  condition: z.string().optional().describe("The weather condition"),
+});
+
 const weatherTool = tool({
   name: "get_weather",
   description: "Returns the current weather information for the given location",
@@ -44,6 +50,7 @@ const agent = new Agent({
   instructions:
     "You are an expert weather agent that helps users to get the weather information",
   tools: [weatherTool, emailTool],
+  outputType: GetWeatherResponseSchema,
 });
 
 async function main(query = "") {
@@ -52,4 +59,4 @@ async function main(query = "") {
   console.log(result.finalOutput);
 }
 
-main("Can you send email about the current weather in New York to xyz@op.com?");
+main("Can get the current weather in New York");
